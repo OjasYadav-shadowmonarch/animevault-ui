@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AnimeVault — Watch Order Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#07071a;
+  --surface:#0e0d22;
+  --card:#131228;
+  --card-hover:#1a1838;
+  --border:rgba(150,100,255,0.14);
+  --border-hi:rgba(160,110,255,0.5);
+  --purple:#7c3aed;
+  --purple-l:#a855f7;
+  --pink:#ec4899;
+  --gold:#fbbf24;
+  --green:#4ade80;
+  --red:#f87171;
+  --text:#ede8ff;
+  --muted:rgba(200,185,255,0.52);
+  --dim:rgba(200,185,255,0.3);
+}
+html{scroll-behavior:smooth;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(120,60,255,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(120,60,255,0.035) 1px,transparent 1px);background-size:52px 52px;pointer-events:none;z-index:0;}
+
+/* ── HEADER ── */
+header{position:sticky;top:0;z-index:200;background:rgba(7,7,26,0.93);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);padding:0 1.5rem;display:flex;align-items:center;gap:1.2rem;height:62px;}
+.logo{font-family:'Cinzel',serif;font-size:20px;font-weight:700;color:var(--purple-l);letter-spacing:2px;white-space:nowrap;flex-shrink:0;}
+.logo em{color:var(--pink);font-style:normal;}
+.search-wrap{flex:1;max-width:440px;position:relative;}
+.search-wrap svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:15px;height:15px;opacity:0.38;stroke:var(--text);}
+#searchInput{width:100%;background:rgba(255,255,255,0.055);border:1px solid var(--border);border-radius:28px;padding:8px 16px 8px 36px;color:var(--text);font-size:13px;font-family:'Nunito',sans-serif;outline:none;transition:border-color .2s,background .2s;}
+#searchInput::placeholder{color:var(--dim);}
+#searchInput:focus{border-color:rgba(160,110,255,0.55);background:rgba(255,255,255,0.08);}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.wl-btn{background:rgba(124,58,237,0.16);border:1px solid rgba(160,110,255,0.28);border-radius:22px;padding:6px 14px;color:var(--purple-l);font-size:12px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .2s;white-space:nowrap;}
+.wl-btn:hover{background:rgba(124,58,237,0.32);}
+.wl-badge{background:var(--purple);color:#fff;font-size:10px;font-weight:800;width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+
+/* ── HERO ── */
+.hero{position:relative;z-index:1;text-align:center;padding:3rem 2rem 2.2rem;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:720px;height:420px;background:radial-gradient(ellipse at 50% 35%,rgba(120,50,240,0.2) 0%,transparent 65%);pointer-events:none;}
+.hero-title{font-family:'Cinzel',serif;font-size:clamp(28px,4.5vw,48px);font-weight:700;line-height:1.1;position:relative;}
+.hero-title .l1{color:var(--text);display:block;}
+.hero-title .l2{color:transparent;-webkit-text-stroke:1px rgba(160,110,255,0.55);display:block;}
+.hero-sub{margin-top:.9rem;color:var(--muted);font-size:14px;position:relative;}
+.hero-counts{display:flex;justify-content:center;gap:2.5rem;margin-top:1.6rem;position:relative;}
+.hc-val{font-size:22px;font-weight:800;color:var(--purple-l);}
+.hc-lbl{font-size:10px;color:var(--dim);letter-spacing:1.2px;text-transform:uppercase;margin-top:2px;}
+
+/* ── CONTROLS ── */
+.controls{position:sticky;top:62px;z-index:190;background:rgba(7,7,26,0.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:.7rem 1.5rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.flbl{font-size:10px;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase;flex-shrink:0;}
+.pill{background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:18px;padding:4px 12px;font-size:12px;font-weight:700;font-family:'Nunito',sans-serif;color:var(--muted);cursor:pointer;transition:all .15s;}
+.pill:hover{background:rgba(124,58,237,0.18);border-color:rgba(160,110,255,0.38);color:var(--text);}
+.pill.active{background:rgba(124,58,237,0.32);border-color:rgba(160,110,255,0.65);color:#ede8ff;}
+.vdiv{width:1px;height:18px;background:var(--border);margin:0 2px;}
+.sort-sel{background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:7px;padding:4px 9px;color:var(--muted);font-size:12px;font-family:'Nunito',sans-serif;cursor:pointer;outline:none;}
+
+/* ── MAIN ── */
+.main{position:relative;z-index:1;padding:1.4rem 1.5rem 3rem;}
+
+/* ── WATCHLIST PANEL ── */
+.wl-panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.3rem;margin-bottom:1.3rem;display:none;animation:fadeUp .2s ease;}
+.wl-panel.open{display:block;}
+.wl-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;}
+.wl-title{font-size:13px;font-weight:700;color:var(--purple-l);}
+.wl-clear{background:none;border:none;color:var(--dim);font-size:11px;font-family:'Nunito',sans-serif;cursor:pointer;}
+.wl-clear:hover{color:var(--red);}
+.wl-chips{display:flex;flex-wrap:wrap;gap:7px;}
+.wl-chip{background:rgba(124,58,237,0.15);border:1px solid rgba(160,110,255,0.22);border-radius:18px;padding:3px 10px 3px 11px;font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px;}
+.wl-rm{background:none;border:none;color:var(--dim);font-size:13px;cursor:pointer;padding:0 1px;line-height:1;}
+.wl-rm:hover{color:var(--red);}
+.wl-empty-msg{font-size:12px;color:var(--dim);padding:.4rem 0;}
+
+/* ── SECTION LABEL ── */
+.sec-lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-bottom:1rem;display:flex;align-items:center;gap:8px;}
+.sec-lbl::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ── SERIES GRID ── */
+.series-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;}
+
+/* ── SERIES CARD ── */
+.scard{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;transition:transform .22s ease,border-color .2s,background .2s,box-shadow .2s;animation:fadeUp .3s ease both;}
+.scard:hover{transform:translateY(-5px);border-color:var(--border-hi);background:var(--card-hover);box-shadow:0 8px 30px rgba(100,50,220,0.14);}
+.scard.selected{border-color:rgba(168,85,247,0.75);box-shadow:0 0 0 2px rgba(124,58,237,0.28);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+.scard-top{width:100%;height:120px;display:flex;align-items:center;justify-content:center;position:relative;}
+.scard-icon{font-size:52px;line-height:1;}
+.scard-rank{position:absolute;top:8px;left:8px;background:rgba(124,58,237,0.85);color:#fff;font-size:9px;font-weight:800;padding:2px 7px;border-radius:9px;letter-spacing:.4px;}
+.scard-score{position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.6);color:var(--gold);font-size:10px;font-weight:800;padding:2px 7px;border-radius:9px;}
+.scard-parts{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,0.55);color:rgba(220,200,255,0.8);font-size:9px;font-weight:700;padding:2px 7px;border-radius:9px;}
+.scard-wl{position:absolute;bottom:8px;right:8px;background:rgba(236,72,153,0.82);color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:8px;display:none;}
+.scard-wl.show{display:block;}
+
+.scard-body{padding:10px 13px 12px;}
+.scard-title{font-size:13px;font-weight:700;color:#ede8ff;line-height:1.3;margin-bottom:5px;}
+.scard-genres{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:6px;}
+.gtag{font-size:9px;background:rgba(160,100,255,0.12);color:rgba(200,180,255,0.65);border-radius:4px;padding:2px 6px;}
+.scard-summary{font-size:11px;color:var(--dim);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.scard-foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid rgba(160,100,255,0.08);}
+.scard-meta{font-size:10px;color:var(--dim);}
+.fav-btn{background:none;border:none;font-size:14px;cursor:pointer;color:var(--dim);transition:color .15s,transform .15s;padding:1px 3px;}
+.fav-btn:hover{color:var(--pink);transform:scale(1.2);}
+.fav-btn.on{color:var(--pink);}
+
+/* ── DETAIL / WATCH ORDER PANEL ── */
+.detail-panel{background:linear-gradient(140deg,#141230 0%,#0d0c20 100%);border:1px solid rgba(160,110,255,0.22);border-radius:16px;padding:1.5rem;margin-bottom:1.5rem;display:none;position:relative;animation:fadeUp .25s ease;}
+.detail-panel.open{display:block;}
+.dp-close{position:absolute;top:12px;right:14px;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:50%;width:27px;height:27px;color:var(--muted);font-size:15px;cursor:pointer;line-height:25px;text-align:center;transition:all .15s;}
+.dp-close:hover{background:rgba(239,68,68,0.18);color:var(--red);}
+
+.dp-top{display:flex;gap:1.2rem;align-items:flex-start;margin-bottom:1.4rem;}
+.dp-ikon{font-size:64px;line-height:1;width:90px;height:90px;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.dp-info{flex:1;min-width:0;}
+.dp-title{font-family:'Cinzel',serif;font-size:17px;color:var(--text);margin-bottom:6px;}
+.dp-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;}
+.dp-tag{font-size:9px;font-weight:700;letter-spacing:.5px;background:rgba(124,58,237,0.18);color:rgba(200,180,255,0.72);border-radius:5px;padding:3px 7px;text-transform:uppercase;}
+.dp-score-row{display:flex;align-items:baseline;gap:6px;margin-bottom:8px;}
+.dp-score{font-size:22px;font-weight:800;color:var(--gold);}
+.dp-score-lbl{font-size:11px;color:var(--dim);}
+.dp-stats{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:10px;}
+.dp-stats strong{color:var(--text);}
+.dp-summary{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:1.2rem;}
+
+/* ── WATCH ORDER SECTION ── */
+.wo-title{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-bottom:.8rem;display:flex;align-items:center;gap:8px;}
+.wo-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+.wo-list{display:flex;flex-direction:column;gap:8px;}
+.wo-item{display:flex;align-items:flex-start;gap:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:11px 14px;transition:border-color .15s,background .15s;}
+.wo-item:hover{border-color:rgba(160,110,255,0.35);background:rgba(255,255,255,0.05);}
+.wo-item.current-part{border-color:rgba(124,58,237,0.5);background:rgba(124,58,237,0.1);}
+
+.wo-num{width:26px;height:26px;border-radius:50%;background:rgba(124,58,237,0.25);border:1px solid rgba(160,110,255,0.3);color:var(--purple-l);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.wo-num.start{background:rgba(124,58,237,0.5);border-color:rgba(160,110,255,0.7);}
+
+.wo-body{flex:1;min-width:0;}
+.wo-part-title{font-size:13px;font-weight:700;color:var(--text);line-height:1.3;margin-bottom:3px;}
+.wo-meta-row{display:flex;gap:10px;flex-wrap:wrap;font-size:10px;color:var(--dim);margin-bottom:5px;}
+.wo-meta-row span strong{color:var(--muted);}
+.wo-desc{font-size:11px;color:var(--dim);line-height:1.5;}
+.wo-type-badge{font-size:9px;font-weight:700;border-radius:5px;padding:2px 7px;text-transform:uppercase;letter-spacing:.4px;flex-shrink:0;align-self:flex-start;margin-top:1px;}
+.type-tv{background:rgba(59,130,246,0.18);color:#93c5fd;}
+.type-movie{background:rgba(236,72,153,0.18);color:#f9a8d4;}
+.type-ova{background:rgba(251,191,36,0.18);color:#fcd34d;}
+.type-special{background:rgba(74,222,128,0.18);color:#86efac;}
+
+.dp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--border);}
+.dp-act{background:rgba(124,58,237,0.16);border:1px solid rgba(160,110,255,0.28);border-radius:8px;padding:6px 14px;font-size:12px;font-weight:700;font-family:'Nunito',sans-serif;color:var(--purple-l);cursor:pointer;transition:all .15s;}
+.dp-act:hover{background:rgba(124,58,237,0.36);}
+.dp-act.fav{border-color:rgba(236,72,153,0.36);color:var(--pink);background:rgba(236,72,153,0.1);}
+.dp-act.fav:hover{background:rgba(236,72,153,0.25);}
+.dp-act.fav.on{background:rgba(236,72,153,0.25);}
+
+/* ── EMPTY ── */
+.empty-state{text-align:center;padding:4rem 1rem;color:var(--dim);}
+.empty-ico{font-size:44px;margin-bottom:1rem;}
+.empty-txt{font-size:14px;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(124,58,237,0.28);border-radius:3px;}
+
+@media(max-width:600px){
+  header{padding:0 1rem;gap:.8rem;}
+  .controls{padding:.7rem 1rem;}
+  .main{padding:1rem 1rem 3rem;}
+  .dp-top{flex-direction:column;}
+  .hero{padding:2rem 1rem 1.5rem;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Anime<em>Vault</em></div>
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input id="searchInput" type="text" placeholder="Search series, genre, studio…">
+  </div>
+  <div class="hdr-right">
+    <button class="wl-btn" onclick="toggleWLPanel()">♥ Watchlist <span class="wl-badge" id="wlBadge">0</span></button>
+  </div>
+</header>
+
+<div class="hero">
+  <h1 class="hero-title">
+    <span class="l1">Find What to Watch</span>
+    <span class="l2">In the Right Order</span>
+  </h1>
+  <p class="hero-sub">Every series shows its full watch order — from episode 1 to the final season, movie, or OVA</p>
+  <div class="hero-counts">
+    <div><div class="hc-val" id="cntSeries">10</div><div class="hc-lbl">Series</div></div>
+    <div><div class="hc-val" id="cntParts">—</div><div class="hc-lbl">Total Parts</div></div>
+    <div><div class="hc-val">9.1</div><div class="hc-lbl">Top Score</div></div>
+  </div>
+</div>
+
+<div class="controls">
+  <span class="flbl">Genre</span>
+  <button class="pill active" data-g="all" onclick="setGenre(this,'all')">All</button>
+  <button class="pill" data-g="action" onclick="setGenre(this,'action')">Action</button>
+  <button class="pill" data-g="fantasy" onclick="setGenre(this,'fantasy')">Fantasy</button>
+  <button class="pill" data-g="thriller" onclick="setGenre(this,'thriller')">Thriller</button>
+  <button class="pill" data-g="romance" onclick="setGenre(this,'romance')">Romance</button>
+  <button class="pill" data-g="sci-fi" onclick="setGenre(this,'sci-fi')">Sci-Fi</button>
+  <button class="pill" data-g="slice" onclick="setGenre(this,'slice')">Slice of Life</button>
+  <button class="pill" data-g="sports" onclick="setGenre(this,'sports')">Sports</button>
+  <button class="pill" data-g="horror" onclick="setGenre(this,'horror')">Horror</button>
+  <div class="vdiv"></div>
+  <span class="flbl">Sort</span>
+  <select class="sort-sel" id="sortSel" onchange="applyFilters()">
+    <option value="score">Top Rated</option>
+    <option value="alpha">A – Z</option>
+    <option value="parts">Most Parts</option>
+    <option value="year">Newest First</option>
+  </select>
+  <div class="vdiv"></div>
+  <button class="pill" data-g="watchlist" onclick="setGenre(this,'watchlist')">♥ Saved</button>
+</div>
+
+<div class="main">
+
+  <div class="wl-panel" id="wlPanel">
+    <div class="wl-head">
+      <div class="wl-title">♥ My Watchlist</div>
+      <button class="wl-clear" onclick="clearWL()">Clear all</button>
+    </div>
+    <div class="wl-chips" id="wlChips"><div class="wl-empty-msg">No anime saved yet. Click ♥ on any card.</div></div>
+  </div>
+
+  <div class="detail-panel" id="detailPanel">
+    <button class="dp-close" onclick="closeDetail()">×</button>
+    <div class="dp-top">
+      <div class="dp-ikon" id="dpIcon"></div>
+      <div class="dp-info">
+        <div class="dp-title" id="dpTitle"></div>
+        <div class="dp-tags" id="dpTags"></div>
+        <div class="dp-score-row"><span class="dp-score" id="dpScore"></span><span class="dp-score-lbl">/ 10</span></div>
+        <div class="dp-stats" id="dpStats"></div>
+        <div class="dp-summary" id="dpSummary"></div>
+      </div>
+    </div>
+    <div class="wo-title">Watch order</div>
+    <div class="wo-list" id="woList"></div>
+    <div class="dp-actions" id="dpActions"></div>
+  </div>
+
+  <div class="sec-lbl" id="secLbl">All series</div>
+  <div class="series-grid" id="grid"></div>
+  <div class="empty-state" id="emptyState" style="display:none;">
+    <div class="empty-ico">🔭</div>
+    <div class="empty-txt">No results found. Try a different search or filter.</div>
+  </div>
+
+</div>
+
+<script>
+/* ─────────────────────────────────────────
+   DATA — each series has a watchOrder array
+   type: tv | movie | ova | special
+───────────────────────────────────────── */
+const SERIES = [
+{
+  id:1, icon:"🔥", title:"Demon Slayer", score:8.7, year:2019,
+  genres:["action","fantasy"], studio:"ufotable",
+  bg:["#1a060d","#c2185b"],
+  summary:"A kind boy becomes a demon slayer after his family is slaughtered and his sister is turned into a demon. Breathtaking animation meets an emotional story of brotherhood and perseverance.",
+  watchOrder:[
+    {num:1,title:"Demon Slayer: Kimetsu no Yaiba — Season 1",type:"tv",year:2019,eps:26,score:8.7,desc:"The origin story. Tanjiro discovers his family has been killed by demons and his sister Nezuko transformed. He begins his training to join the Demon Slayer Corps."},
+    {num:2,title:"Demon Slayer: Mugen Train Arc — TV Version",type:"tv",year:2021,eps:7,score:8.8,desc:"A re-edited version of the Mugen Train movie split into episodic format. The Corps boards a haunted train and faces the most powerful demon they have ever encountered."},
+    {num:3,title:"Demon Slayer: Mugen Train — Movie",type:"movie",year:2020,eps:1,score:8.3,desc:"The theatrical film version of the Mugen Train arc. Watch either this OR the TV version above — not both. Visually stunning and emotionally devastating."},
+    {num:4,title:"Demon Slayer: Entertainment District Arc — Season 2",type:"tv",year:2021,eps:11,score:8.9,desc:"Tanjiro and his allies go undercover in the Entertainment District to find a demon. Features some of the most acclaimed fight animation in the medium."},
+    {num:5,title:"Demon Slayer: Swordsmith Village Arc — Season 3",type:"tv",year:2023,eps:11,score:8.6,desc:"The corps travel to a hidden village that forges their swords. Two Upper Rank demons attack simultaneously in a battle pushing everyone to their absolute limits."},
+    {num:6,title:"Demon Slayer: Hashira Training Arc — Season 4",type:"tv",year:2024,eps:8,score:8.5,desc:"Preparing for the final battle, the Demon Slayers train under the Hashira — the corps' most elite warriors. A transition arc building toward the climactic Infinity Castle."},
+  ]
+},
+{
+  id:2, icon:"⚙️", title:"Fullmetal Alchemist", score:9.1, year:2003,
+  genres:["action","fantasy"], studio:"Bones",
+  bg:["#2a1500","#b45309"],
+  summary:"Two brothers pay a terrible price for using alchemy to bring their mother back to life. Their journey to restore their bodies exposes a conspiracy that threatens the entire nation.",
+  watchOrder:[
+    {num:1,title:"Fullmetal Alchemist (2003)",type:"tv",year:2003,eps:51,score:8.3,desc:"The original adaptation. Follows the manga closely at first before diverging into its own story. Dark, emotionally complex, and ends very differently from Brotherhood. Watch this if you want an alternate take."},
+    {num:2,title:"Fullmetal Alchemist: The Conqueror of Shamballa",type:"movie",year:2005,eps:1,score:7.5,desc:"The film conclusion to the 2003 anime series. Ed finds himself in our world and must find a way home. Only relevant if you watched the 2003 series."},
+    {num:3,title:"Fullmetal Alchemist: Brotherhood",type:"tv",year:2009,eps:64,score:9.1,desc:"The definitive adaptation — start here if you're new. Follows the manga faithfully and is widely considered one of the greatest anime ever made. Stunning action, deep themes, perfect pacing."},
+    {num:4,title:"FMA: Brotherhood — The Sacred Star of Milos",type:"movie",year:2011,eps:1,score:7.0,desc:"A standalone movie set in the Brotherhood timeline featuring a new mystery in a border city. Watch after Brotherhood. Not essential but fun for fans."},
+    {num:5,title:"FMA: Brotherhood — 4-Koma Theater",type:"special",year:2009,eps:4,score:7.2,desc:"Short comedic chibi specials bundled with the Brotherhood Blu-rays. Light-hearted fun after you've watched the series."},
+  ]
+},
+{
+  id:3, icon:"⌚", title:"Steins;Gate", score:9.0, year:2011,
+  genres:["sci-fi","thriller"], studio:"White Fox",
+  bg:["#080e1f","#1d4ed8"],
+  summary:"A self-proclaimed mad scientist accidentally invents a phone-operated time machine. Every text message sent to the past unravels reality in ways he never imagined.",
+  watchOrder:[
+    {num:1,title:"Steins;Gate",type:"tv",year:2011,eps:24,score:9.0,desc:"The complete story. The first half builds slowly but the second half is a relentless, emotional rollercoaster. One of the greatest sci-fi stories ever told in any medium."},
+    {num:2,title:"Steins;Gate: Burdened Domain of Déjà vu",type:"movie",year:2013,eps:1,score:7.8,desc:"Set one year after the series. A side story where Kurisu begins forgetting Okabe — watch after the series for an emotional epilogue."},
+    {num:3,title:"Steins;Gate 0",type:"tv",year:2018,eps:23,score:8.1,desc:"An alternate timeline branching from the series' episode 23. Darker in tone — Okabe lives in a world where he gave up. Recommended after the original for the full picture."},
+    {num:4,title:"Steins;Gate: Egoistic Poriomania",type:"ova",year:2012,eps:1,score:7.5,desc:"A lighthearted OVA bonus episode. Watch after the main series for a fun, relaxed palette cleanser before Steins;Gate 0."},
+  ]
+},
+{
+  id:4, icon:"🗡️", title:"Attack on Titan", score:9.0, year:2013,
+  genres:["action","thriller"], studio:"MAPPA / Wit Studio",
+  bg:["#180808","#dc2626"],
+  summary:"Humanity hides behind colossal walls to survive man-eating giants. When the walls fall, a boy vows revenge — and uncovers a truth more horrifying than the Titans themselves.",
+  watchOrder:[
+    {num:1,title:"Attack on Titan — Season 1",type:"tv",year:2013,eps:25,score:8.5,desc:"The beginning. Humanity is breached, the Survey Corps is formed, and Eren discovers he has the power to transform into a Titan. Produced by Wit Studio with incredible energy."},
+    {num:2,title:"AoT — Season 1 OVA: Ilse's Notebook / No Regrets / Distress",type:"ova",year:2013,eps:5,score:7.8,desc:"Bonus OVAs expanding on side characters. Optional but rewarding — especially No Regrets which explores Levi's past. Watch between Season 1 and 2."},
+    {num:3,title:"Attack on Titan — Season 2",type:"tv",year:2017,eps:12,score:8.5,desc:"Secrets about the Titans and betrayals within the walls. Short but intense — every episode is essential."},
+    {num:4,title:"Attack on Titan — Season 3 Part 1",type:"tv",year:2018,eps:12,score:8.8,desc:"Political intrigue, a coup, and Levi vs Kenny. The series shifts gears into conspiracy and government corruption."},
+    {num:5,title:"Attack on Titan — Season 3 Part 2",type:"tv",year:2019,eps:10,score:9.1,desc:"The basement is reached. The truth about the world is revealed. Widely considered the peak of the series — jaw-dropping revelations and the best battle of the show."},
+    {num:6,title:"Attack on Titan — The Final Season Part 1",type:"tv",year:2020,eps:16,score:8.8,desc:"A time skip — now following Eren's perspective in a new nation. The moral complexity deepens dramatically. MAPPA takes over production."},
+    {num:7,title:"Attack on Titan — The Final Season Part 2",type:"tv",year:2022,eps:12,score:8.8,desc:"The Rumbling begins. Catastrophic scale and unrelenting tension. The story hurtles toward its conclusion."},
+    {num:8,title:"Attack on Titan — The Final Season Part 3",type:"tv",year:2023,eps:2,score:8.6,desc:"Two feature-length episodes closing the series. A deeply divisive but undeniably ambitious finale. Required viewing."},
+  ]
+},
+{
+  id:5, icon:"🎯", title:"Hunter x Hunter", score:9.0, year:1999,
+  genres:["action","fantasy"], studio:"Nippon Animation / Madhouse",
+  bg:["#0a1a0a","#16a34a"],
+  summary:"Gon sets out to become a Hunter and find his father who abandoned him. What begins as an adventure quickly becomes one of the most psychologically intense and creative battle anime ever made.",
+  watchOrder:[
+    {num:1,title:"Hunter x Hunter (1999)",type:"tv",year:1999,eps:62,score:8.0,desc:"The original adaptation — covers the Hunter Exam through the Yorknew City arc. Slower paced and more nostalgic. Skip if you want the definitive version and go straight to 2011."},
+    {num:2,title:"HxH (1999): OVAs",type:"ova",year:2002,eps:30,score:7.8,desc:"Three OVA series continuing from the 1999 anime through the Greed Island and Chimera Ant arcs. Only needed if you watched the 1999 series."},
+    {num:3,title:"Hunter x Hunter (2011)",type:"tv",year:2011,eps:148,score:9.0,desc:"The definitive version — start here. Covers all major arcs with significantly better animation and pacing. The Chimera Ant arc is widely considered one of the greatest anime arcs ever written."},
+    {num:4,title:"HxH: Phantom Rouge",type:"movie",year:2013,eps:1,score:6.8,desc:"A non-canon theatrical film about Kurapika's eyes. Fun filler if you want more HxH after the series but not essential."},
+    {num:5,title:"HxH: The Last Mission",type:"movie",year:2013,eps:1,score:6.7,desc:"A second non-canon film set at Heavens Arena. For die-hard fans only — watch after the 2011 series."},
+  ]
+},
+{
+  id:6, icon:"📓", title:"Death Note", score:8.6, year:2006,
+  genres:["thriller","sci-fi"], studio:"Madhouse",
+  bg:["#0d0a1a","#4f46e5"],
+  summary:"A genius student finds a supernatural notebook that kills anyone whose name is written in it. He decides to use it to create a utopia — but a brilliant, eccentric detective will stop at nothing to catch him.",
+  watchOrder:[
+    {num:1,title:"Death Note",type:"tv",year:2006,eps:37,score:8.6,desc:"The complete story. Light Yagami's duel of wits against L is one of the greatest cat-and-mouse narratives in fiction. The first 25 episodes are virtually flawless."},
+    {num:2,title:"Death Note Relight: Visions of a God",type:"special",year:2007,eps:1,score:7.4,desc:"A condensed recap of the first arc (episodes 1–26) with minor new scenes. Skip if you've seen the series."},
+    {num:3,title:"Death Note Relight 2: L's Successors",type:"special",year:2008,eps:1,score:7.1,desc:"A condensed recap of the second arc. Again — skip if you've watched the full series. Only useful as a refresher."},
+  ]
+},
+{
+  id:7, icon:"🏐", title:"Haikyuu!!", score:8.7, year:2014,
+  genres:["sports","slice"], studio:"Production I.G",
+  bg:["#0a1a08","#ea580c"],
+  summary:"A short volleyball-obsessed boy joins his high school team and clashes with a genius setter who despises him. The most celebrated sports anime ever — every match is an emotional event.",
+  watchOrder:[
+    {num:1,title:"Haikyuu!! — Season 1",type:"tv",year:2014,eps:25,score:8.4,desc:"The start of Hinata's journey at Karasuno. The team dynamic forms, rivalries ignite, and the first tournament begins. Instantly addictive."},
+    {num:2,title:"Haikyuu!!: Special — Land vs Air",type:"special",year:2014,eps:2,score:7.5,desc:"Two special recap episodes with some new content. Optional — best skipped unless you want a refresher before Season 2."},
+    {num:3,title:"Haikyuu!! — Season 2: Karasuno vs Aoba Josai",type:"tv",year:2015,eps:25,score:8.6,desc:"Character depth explodes — individual struggles, team strategy, and Hinata and Kageyama's partnership tested. The training camp arc is outstanding."},
+    {num:4,title:"Haikyuu!! — Season 3: Karasuno vs Shiratorizawa",type:"tv",year:2016,eps:10,score:8.7,desc:"A single match — all 10 episodes. Karasuno vs the wall known as Ushijima. Relentless tension and one of the great final sets in the series."},
+    {num:5,title:"Haikyuu!!: OVA — The Arrival of Haiba Lev / Vs Nohebi",type:"ova",year:2017,eps:2,score:7.8,desc:"Two short OVAs bridging Season 3 and 4. Fun character pieces — watch before Season 4."},
+    {num:6,title:"Haikyuu!! — Season 4: To the Top",type:"tv",year:2020,eps:25,score:8.5,desc:"National-level competition arrives. A training camp exposes the team's weaknesses, and the nationals stage is set with new rivals who test everything they've built."},
+    {num:7,title:"Haikyuu!!: The Dumpster Battle",type:"movie",year:2024,eps:1,score:8.3,desc:"The theatrical adaptation of Karasuno vs Nekoma — the legendary 'cat vs crow' match. A must-watch movie event conclusion to the rivalry."},
+    {num:8,title:"Haikyuu!!: Battle of the Garbage Dump",type:"movie",year:2024,eps:1,score:8.3,desc:"The second theatrical film completing the national arc and the manga's final chapters. The emotional conclusion to the entire series."},
+  ]
+},
+{
+  id:8, icon:"🌿", title:"Mushishi", score:8.7, year:2005,
+  genres:["fantasy","slice"], studio:"Artland",
+  bg:["#0a1210","#0f766e"],
+  summary:"A wandering Mushi-shi travels across an ancient Japan encountering mysterious life forms that exist between the natural and spiritual worlds. Calm, beautiful, and deeply philosophical.",
+  watchOrder:[
+    {num:1,title:"Mushishi — Season 1",type:"tv",year:2005,eps:26,score:8.7,desc:"Each episode is a self-contained story following Ginko as he investigates a new Mushi phenomenon. Atmospheric and meditative — a perfect anthology of wonder and melancholy."},
+    {num:2,title:"Mushishi: Hihamukage",type:"special",year:2014,eps:1,score:8.3,desc:"A special episode released before Season 2 continuing Ginko's journey. Watch before Zoku Shou."},
+    {num:3,title:"Mushishi Zoku Shou — Season 2",type:"tv",year:2014,eps:21,score:8.7,desc:"More beautiful standalone stories exploring the boundary between the natural and supernatural. Same exceptional quality as Season 1."},
+    {num:4,title:"Mushishi Zoku Shou: Path of Thorns",type:"special",year:2014,eps:1,score:8.3,desc:"A two-part special (Aired as episode 1 of the second cours). Included in Season 2 on most streaming platforms."},
+    {num:5,title:"Mushishi Zoku Shou: Suzu no Shizuku",type:"movie",year:2014,eps:1,score:8.6,desc:"The finale — a feature-length episode concluding Ginko's journey with one of the most quietly beautiful endings in anime."},
+  ]
+},
+{
+  id:9, icon:"🚀", title:"Cowboy Bebop", score:8.7, year:1998,
+  genres:["sci-fi","action"], studio:"Sunrise",
+  bg:["#0d1218","#d97706"],
+  summary:"A ragtag crew of bounty hunters drift through a jazz-soaked solar system. Blues, noir, and tragedy in equal measure — three, two, one, let's jam.",
+  watchOrder:[
+    {num:1,title:"Cowboy Bebop",type:"tv",year:1998,eps:26,score:8.7,desc:"Watch in airing order (the intended order). Each 'session' is a near-perfect episode of television. Cool jazz, stunning action, and characters who haunt you long after it ends."},
+    {num:2,title:"Cowboy Bebop: Knockin' on Heaven's Door",type:"movie",year:2001,eps:1,score:8.0,desc:"A canonical theatrical film set between episodes 22 and 23. A self-contained mystery with feature film production values. Watch after the series or at that point chronologically."},
+  ]
+},
+{
+  id:10, icon:"💎", title:"Re:Zero", score:8.6, year:2016,
+  genres:["fantasy","thriller"], studio:"White Fox",
+  bg:["#0f0f1a","#7c3aed"],
+  summary:"A boy transported to a fantasy world has one power: he revives at a checkpoint every time he dies. It sounds useful. It destroys him every time.",
+  watchOrder:[
+    {num:1,title:"Re:Zero — Director's Cut",type:"tv",year:2020,eps:13,score:8.4,desc:"A re-edited version of Season 1 combined into 13 double-length episodes with new scenes. Either version works — the Director's Cut is the preferred way to experience Season 1."},
+    {num:2,title:"Re:Zero — Season 1",type:"tv",year:2016,eps:25,score:8.4,desc:"The original Season 1 broadcast. If you'd prefer the original episodic pacing, start here. Contains the same story as the Director's Cut."},
+    {num:3,title:"Re:Zero: Memory Snow",type:"ova",year:2018,eps:1,score:7.3,desc:"A lighthearted filler OVA set between arcs. A fun, relaxed watch for fans but not essential to the story. Watch before Season 2."},
+    {num:4,title:"Re:Zero: Frozen Bond",type:"ova",year:2019,eps:1,score:7.8,desc:"A prequel OVA exploring Emilia's past and her relationship with Puck. More relevant than Memory Snow — watch before Season 2."},
+    {num:5,title:"Re:Zero — Season 2",type:"tv",year:2020,eps:25,score:8.4,desc:"Significantly darker. Subaru reaches his lowest point and the scope of the story expands dramatically. The Sanctuary arc is the emotional core of the series."},
+    {num:6,title:"Re:Zero — Season 3",type:"tv",year:2024,eps:12,score:8.5,desc:"Continuing directly from Season 2's cliffhanger. New factions, deeper lore, and the consequences of every past choice arriving at once."},
+  ]
+},
+];
+
+/* ── STATE ── */
+let wl = JSON.parse(localStorage.getItem('av2_wl')||'[]');
+let activeGenre='all', activeId=null, wlOpen=false, showWL=false;
+
+function saveWL(){localStorage.setItem('av2_wl',JSON.stringify(wl));}
+function inWL(id){return wl.includes(id);}
+
+/* ── WATCHLIST ── */
+function toggleFav(id,e){
+  e&&e.stopPropagation();
+  if(inWL(id)) wl=wl.filter(x=>x!==id); else wl.push(id);
+  saveWL(); updateWLBadge(); renderWLChips();
+  document.querySelectorAll(`.fav-btn[data-id="${id}"]`).forEach(b=>{b.classList.toggle('on',inWL(id));b.textContent=inWL(id)?'♥':'♡';});
+  document.querySelectorAll(`.scard-wl[data-id="${id}"]`).forEach(b=>b.classList.toggle('show',inWL(id)));
+  if(activeId===id) renderDPActions(id);
+  if(showWL) applyFilters();
+}
+function updateWLBadge(){document.getElementById('wlBadge').textContent=wl.length;}
+function renderWLChips(){
+  const w=document.getElementById('wlChips');
+  if(!wl.length){w.innerHTML='<div class="wl-empty-msg">No anime saved yet. Click ♥ on any card.</div>';return;}
+  w.innerHTML=wl.map(id=>{const s=SERIES.find(x=>x.id===id);return s?`<div class="wl-chip">${s.icon} ${s.title}<button class="wl-rm" onclick="toggleFav(${id})">×</button></div>`:''}).join('');
+}
+function clearWL(){wl=[];saveWL();updateWLBadge();renderWLChips();document.querySelectorAll('.fav-btn').forEach(b=>{b.classList.remove('on');b.textContent='♡';});document.querySelectorAll('.scard-wl').forEach(b=>b.classList.remove('show'));if(showWL)applyFilters();}
+function toggleWLPanel(){wlOpen=!wlOpen;document.getElementById('wlPanel').classList.toggle('open',wlOpen);}
+
+/* ── FILTERS ── */
+function setGenre(el,g){
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active'); activeGenre=g; showWL=(g==='watchlist'); applyFilters();
+}
+
+function applyFilters(){
+  const q=document.getElementById('searchInput').value.toLowerCase().trim();
+  const sort=document.getElementById('sortSel').value;
+  let res=[...SERIES];
+  if(showWL) res=res.filter(s=>inWL(s.id));
+  else if(activeGenre!=='all') res=res.filter(s=>s.genres.includes(activeGenre));
+  if(q) res=res.filter(s=>s.title.toLowerCase().includes(q)||s.genres.some(g=>g.includes(q))||s.studio.toLowerCase().includes(q)||s.watchOrder.some(p=>p.title.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q)));
+  if(sort==='score') res.sort((a,b)=>b.score-a.score);
+  else if(sort==='alpha') res.sort((a,b)=>a.title.localeCompare(b.title));
+  else if(sort==='parts') res.sort((a,b)=>b.watchOrder.length-a.watchOrder.length);
+  else res.sort((a,b)=>b.year-a.year);
+
+  const totalParts=res.reduce((acc,s)=>acc+s.watchOrder.length,0);
+  document.getElementById('cntSeries').textContent=SERIES.length;
+  document.getElementById('cntParts').textContent=SERIES.reduce((a,s)=>a+s.watchOrder.length,0);
+
+  const lbl=showWL?`Saved (${res.length})`:(activeGenre==='all'?`All series — ${res.length} found`:`${activeGenre} · ${res.length} series`);
+  document.getElementById('secLbl').textContent=lbl;
+  render(res);
+}
+
+/* ── RENDER GRID ── */
+function render(list){
+  const grid=document.getElementById('grid');
+  const empty=document.getElementById('emptyState');
+  if(!list.length){grid.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  grid.innerHTML=list.map((s,i)=>`
+    <div class="scard${activeId===s.id?' selected':''}" onclick="showDetail(${s.id})" style="animation-delay:${Math.min(i*.05,.4)}s">
+      <div class="scard-top" style="background:linear-gradient(135deg,${s.bg[0]},${s.bg[1]}55);">
+        <span class="scard-icon">${s.icon}</span>
+        <div class="scard-rank">#${i+1}</div>
+        <div class="scard-score">★ ${s.score.toFixed(1)}</div>
+        <div class="scard-parts">${s.watchOrder.length} part${s.watchOrder.length>1?'s':''}</div>
+        <div class="scard-wl${inWL(s.id)?' show':''}" data-id="${s.id}">♥</div>
+      </div>
+      <div class="scard-body">
+        <div class="scard-title">${s.title}</div>
+        <div class="scard-genres">${s.genres.map(g=>`<span class="gtag">${g}</span>`).join('')}</div>
+        <div class="scard-summary">${s.summary}</div>
+        <div class="scard-foot">
+          <span class="scard-meta">${s.studio} · ${s.year}</span>
+          <button class="fav-btn${inWL(s.id)?' on':''}" data-id="${s.id}" onclick="toggleFav(${s.id},event)">${inWL(s.id)?'♥':'♡'}</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ── DETAIL PANEL ── */
+const TYPE_CLASS={tv:'type-tv',movie:'type-movie',ova:'type-ova',special:'type-special'};
+const TYPE_LABEL={tv:'TV Series',movie:'Movie',ova:'OVA',special:'Special'};
+
+function renderDPActions(id){
+  document.getElementById('dpActions').innerHTML=`
+    <button class="dp-act fav${inWL(id)?' on':''}" onclick="toggleFav(${id})">${inWL(id)?'♥ Saved':'♡ Save to Watchlist'}</button>
+    <button class="dp-act" onclick="window.open('https://myanimelist.net/anime.php?q=${encodeURIComponent(SERIES.find(x=>x.id===id).title)}&cat=anime','_blank')">Find on MAL ↗</button>
+  `;
+}
+
+function showDetail(id){
+  if(activeId===id){closeDetail();return;}
+  activeId=id;
+  const s=SERIES.find(x=>x.id===id);
+  document.getElementById('dpIcon').textContent=s.icon;
+  document.getElementById('dpTitle').textContent=s.title;
+  document.getElementById('dpTags').innerHTML=s.genres.map(g=>`<span class="dp-tag">${g}</span>`).join('')+`<span class="dp-tag" style="background:rgba(0,0,0,0.25);color:var(--dim);">${s.studio}</span>`;
+  document.getElementById('dpScore').textContent='★ '+s.score.toFixed(1);
+  const totalEps=s.watchOrder.reduce((a,p)=>a+(p.eps||0),0);
+  document.getElementById('dpStats').innerHTML=`<span>Since <strong>${s.year}</strong></span><span><strong>${s.watchOrder.length}</strong> parts</span><span><strong>${totalEps}</strong> total eps</span>`;
+  document.getElementById('dpSummary').textContent=s.summary;
+
+  document.getElementById('woList').innerHTML=s.watchOrder.map((p,i)=>`
+    <div class="wo-item${i===0?' current-part':''}">
+      <div class="wo-num${i===0?' start':''}">${p.num}</div>
+      <div class="wo-body">
+        <div class="wo-part-title">${p.title}</div>
+        <div class="wo-meta-row">
+          <span>Year: <strong>${p.year}</strong></span>
+          <span>${p.eps===1?'Film':'<strong>'+p.eps+'</strong> episodes'}</span>
+          <span>★ <strong>${p.score.toFixed(1)}</strong></span>
+        </div>
+        <div class="wo-desc">${p.desc}</div>
+      </div>
+      <div class="wo-type-badge ${TYPE_CLASS[p.type]||'type-tv'}">${TYPE_LABEL[p.type]||p.type}</div>
+    </div>
+  `).join('');
+
+  renderDPActions(id);
+  const panel=document.getElementById('detailPanel');
+  panel.classList.add('open');
+  applyFilters();
+  setTimeout(()=>panel.scrollIntoView({behavior:'smooth',block:'nearest'}),50);
+}
+
+function closeDetail(){activeId=null;document.getElementById('detailPanel').classList.remove('open');applyFilters();}
+
+document.getElementById('searchInput').addEventListener('input',applyFilters);
+document.getElementById('searchInput').addEventListener('keydown',e=>{if(e.key==='Escape'){e.target.value='';applyFilters();}});
+
+/* INIT */
+updateWLBadge();renderWLChips();applyFilters();
+</script>
+</body>
+</html>
